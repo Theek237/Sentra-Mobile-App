@@ -59,10 +59,11 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
 
     await result.fold(
       (failure) async {
+        final isCancelled = failure.message.toLowerCase().contains('cancel');
         emit(
           state.copyWith(
-            status: WalletStatus.error,
-            errorMessage: failure.message,
+            status: isCancelled ? WalletStatus.loaded : WalletStatus.error,
+            errorMessage: isCancelled ? null : failure.message,
           ),
         );
       },
