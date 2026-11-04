@@ -10,6 +10,11 @@ import '../models/wallet_transaction_model.dart';
 abstract class WalletRemoteDataSource {
   Future<WalletModel> getWallet();
   Future<WalletModel> topUpWallet({required double amount});
+  Future<WalletModel> payWithWallet({
+    required double amount,
+    required String description,
+    String? reservationId,
+  });
   Future<List<WalletTransactionModel>> getTransactions();
 }
 
@@ -170,6 +175,70 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
   }
 
   @override
+  Future<WalletModel> payWithWallet({
+    required double amount,
+    required String description,
+    String? reservationId,
+  }) async {
+    try {
+      final dbUserId = await _getCurrentDbUserId();
+      final currentWallet = await getWallet();
+      final cost = amount.round();
+
+      if (currentWallet.balance < cost) {
+        throw const ServerException(
+          'Insufficient wallet balance. Please top up your wallet or choose another payment method.',
+        );
+      }
+
+      final newBalance = currentWallet.balance - cost;
+
+      // 1. Deduct wallet balance
+      final updated = await supabaseClient
+          .from('user_wallets')
+          .update({
+            'balance': newBalance,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('user_id', dbUserId)
+          .select()
+          .single();
+
+      // 2. Record payment in payments table
+      try {
+        await supabaseClient.from('payments').insert({
+          'user_id': dbUserId,
+          'amount': cost,
+          'currency': 'LKR',
+          'payment_method': 'wallet',
+          'payment_status': 'completed',
+          'description': description,
+          if (reservationId != null)
+            'reservation_id': int.tryParse(reservationId) ?? reservationId,
+        });
+      } catch (_) {}
+
+      // 3. Send notification
+      try {
+        await supabaseClient.from('notifications').insert({
+          'user_id': dbUserId,
+          'title': 'Wallet Payment Successful',
+          'message':
+              'LKR $cost deducted from your wallet for $description. Remaining balance: LKR $newBalance.',
+          'type': 'payment',
+          'is_read': false,
+        });
+      } catch (_) {}
+
+      return WalletModel.fromJson(updated);
+    } on ServerException {
+      rethrow;
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
   Future<List<WalletTransactionModel>> getTransactions() async {
     try {
       final dbUserId = await _getCurrentDbUserId();
@@ -180,9 +249,23 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
           .order('created_at', ascending: false)
           .limit(50);
 
-      return (response as List)
-          .map((json) => WalletTransactionModel.fromJson(json))
-          .toList();
+      final walletTxList = <WalletTransactionModel>[];
+      for (final item in (response as List)) {
+        final json = item as Map<String, dynamic>;
+        final method = (json['payment_method'] as String? ?? '').toLowerCase();
+        final desc = (json['description'] as String? ?? '').toLowerCase();
+        final isTopUp = desc.contains('top-up') ||
+            desc.contains('top up') ||
+            desc.contains('topup');
+        final isWalletPayment = method == 'wallet';
+
+        // Keep real wallet activity only:
+        // Top-ups credited to wallet, or payments deducted from wallet.
+        if (isTopUp || isWalletPayment) {
+          walletTxList.add(WalletTransactionModel.fromJson(json));
+        }
+      }
+      return walletTxList;
     } on ServerException {
       rethrow;
     } catch (e) {

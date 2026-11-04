@@ -209,6 +209,7 @@ class _MyBookingsPageState extends State<MyBookingsPage>
   }) {
     final statusColor = _getStatusColor(reservation.status);
     final statusText = _getStatusText(reservation.status);
+    final isCash = reservation.isPayAtLocation;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -217,7 +218,9 @@ class _MyBookingsPageState extends State<MyBookingsPage>
         borderRadius: BorderRadius.circular(16),
         border: isActive
             ? Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3),
+                color: isCash
+                    ? AppColors.warning.withValues(alpha: 0.35)
+                    : AppColors.primary.withValues(alpha: 0.3),
                 width: 1,
               )
             : null,
@@ -316,6 +319,49 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                   'Total Price',
                   reservation.formattedPrice,
                 ),
+                const SizedBox(height: 12),
+                _buildDetailRow(
+                  Icons.payment_rounded,
+                  'Payment Status',
+                  isCash ? 'Pay at Location' : 'Paid',
+                  customValue: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (isCash ? AppColors.warning : AppColors.success)
+                          .withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: (isCash ? AppColors.warning : AppColors.success)
+                            .withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isCash
+                              ? Icons.access_time_filled_rounded
+                              : Icons.check_circle_rounded,
+                          size: 13,
+                          color: isCash ? AppColors.warning : AppColors.success,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          isCash ? 'Pay at Location' : 'Paid',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color:
+                                isCash ? AppColors.warning : AppColors.success,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -351,7 +397,13 @@ class _MyBookingsPageState extends State<MyBookingsPage>
     );
   }
 
-  Widget _buildDetailRow(IconData icon, String label, String value) {
+  Widget _buildDetailRow(
+    IconData icon,
+    String label,
+    String value, {
+    Color? valueColor,
+    Widget? customValue,
+  }) {
     return Row(
       children: [
         Icon(icon, color: AppColors.textSecondary, size: 20),
@@ -363,13 +415,22 @@ class _MyBookingsPageState extends State<MyBookingsPage>
             color: AppColors.textSecondary,
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textPrimary,
+        const SizedBox(width: 8),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: customValue ??
+                Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: valueColor ?? AppColors.textPrimary,
+                  ),
+                ),
           ),
         ),
       ],

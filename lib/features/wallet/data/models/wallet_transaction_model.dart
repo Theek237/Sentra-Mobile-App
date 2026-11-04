@@ -14,8 +14,11 @@ class WalletTransactionModel extends WalletTransaction {
   factory WalletTransactionModel.fromJson(Map<String, dynamic> json) {
     final method = (json['payment_method'] as String? ?? '').toLowerCase();
     final desc = (json['description'] as String? ?? '').toLowerCase();
-    final isTopUp =
-        desc.contains('top-up') || desc.contains('top up') || method == 'card';
+    // Only genuine wallet top-ups are credits (+LKR).
+    // Parking payments and other debits deducted from wallet are debits (-LKR).
+    final isTopUp = desc.contains('top-up') ||
+        desc.contains('top up') ||
+        desc.contains('topup');
 
     return WalletTransactionModel(
       id: (json['id'] as num).toInt(),

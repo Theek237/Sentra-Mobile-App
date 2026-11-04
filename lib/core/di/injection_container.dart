@@ -82,6 +82,7 @@ import '../../features/wallet/domain/repositories/wallet_repository.dart';
 import '../../features/wallet/domain/usecases/get_wallet_usecase.dart';
 import '../../features/wallet/domain/usecases/top_up_wallet_usecase.dart';
 import '../../features/wallet/domain/usecases/get_wallet_transactions_usecase.dart';
+import '../../features/wallet/domain/usecases/pay_with_wallet_usecase.dart';
 import '../../features/wallet/presentation/bloc/wallet_bloc.dart';
 
 final sl = GetIt.instance;
@@ -290,6 +291,7 @@ Future<void> initializeDependencies() async {
   sl.registerLazySingleton(() => GetWalletUseCase(sl()));
   sl.registerLazySingleton(() => TopUpWalletUseCase(sl()));
   sl.registerLazySingleton(() => GetWalletTransactionsUseCase(sl()));
+  sl.registerLazySingleton(() => PayWithWalletUseCase(sl()));
 
   // Bloc
   sl.registerFactory(

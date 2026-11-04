@@ -130,6 +130,12 @@ class _ProfilePageState extends State<ProfilePage> {
                       _buildSectionHeader('ACTIVITY & PARKING'),
                       const SizedBox(height: 10),
                       _buildMenuItem(
+                        icon: Icons.confirmation_number_rounded,
+                        title: 'My Bookings',
+                        subtitle: 'Upcoming & advance slot reservations',
+                        onTap: () => context.push('/profile/reservations'),
+                      ),
+                      _buildMenuItem(
                         icon: Icons.history_rounded,
                         title: 'Parking & Booking History',
                         subtitle: 'View active passes & past receipts',
@@ -419,10 +425,10 @@ class _ProfilePageState extends State<ProfilePage> {
         Expanded(
           child: _buildStatCard(
             context,
-            icon: Icons.history_rounded,
+            icon: Icons.confirmation_number_rounded,
             title: '$totalCount',
             subtitle: 'Bookings',
-            onTap: () => context.push('/history'),
+            onTap: () => context.push('/profile/reservations'),
           ),
         ),
         const SizedBox(width: 10),

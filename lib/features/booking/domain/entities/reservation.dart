@@ -3,16 +3,17 @@ import 'package:equatable/equatable.dart';
 enum ReservationStatus { active, completed, cancelled }
 
 class Reservation extends Equatable {
-  final String id; // UUID
-  final String? slotId; // UUID
-  final String? facilityId; // UUID
-  final String userId; // UUID
+  final String id;
+  final String? slotId;
+  final String? facilityId;
+  final String userId;
   final String slotNumber;
   final String facilityName;
   final DateTime startTime;
   final DateTime endTime;
   final double? totalPrice;
   final ReservationStatus status;
+  final String paymentStatus;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -27,6 +28,7 @@ class Reservation extends Equatable {
     required this.endTime,
     this.totalPrice,
     this.status = ReservationStatus.active,
+    this.paymentStatus = 'pending',
     required this.createdAt,
     this.updatedAt,
   });
@@ -34,6 +36,9 @@ class Reservation extends Equatable {
   bool get isActive => status == ReservationStatus.active;
   bool get isCompleted => status == ReservationStatus.completed;
   bool get isCancelled => status == ReservationStatus.cancelled;
+
+  bool get isPaid => paymentStatus == 'paid' || paymentStatus == 'completed';
+  bool get isPayAtLocation => paymentStatus == 'pending';
 
   String get formattedPrice => 'LKR ${(totalPrice ?? 0).toStringAsFixed(0)}';
 
@@ -59,6 +64,7 @@ class Reservation extends Equatable {
     endTime,
     totalPrice,
     status,
+    paymentStatus,
     createdAt,
     updatedAt,
   ];

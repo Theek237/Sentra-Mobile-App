@@ -12,6 +12,7 @@ class ReservationModel extends Reservation {
     required super.endTime,
     super.totalPrice,
     super.status,
+    super.paymentStatus,
     required super.createdAt,
     super.updatedAt,
   });
@@ -46,6 +47,7 @@ class ReservationModel extends Reservation {
           (json['booking_fee'] as num?)?.toDouble() ??
           (json['total_price'] as num?)?.toDouble(),
       status: _parseStatus(json['status'] as String?),
+      paymentStatus: (json['payment_status'] as String?) ?? 'pending',
       createdAt: DateTime.parse(json['created_at'].toString()),
       updatedAt: json['updated_at'] != null
           ? DateTime.parse(json['updated_at'].toString())
@@ -90,6 +92,7 @@ class ReservationModel extends Reservation {
       'reserved_end': endTime.toIso8601String(),
       'amount': totalPrice,
       'status': _statusToString(status),
+      'payment_status': paymentStatus,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };

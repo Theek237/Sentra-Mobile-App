@@ -36,6 +36,26 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
+  Future<Either<Failure, Wallet>> payWithWallet({
+    required double amount,
+    required String description,
+    String? reservationId,
+  }) async {
+    try {
+      final wallet = await remoteDataSource.payWithWallet(
+        amount: amount,
+        description: description,
+        reservationId: reservationId,
+      );
+      return Right(wallet);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<WalletTransaction>>> getTransactions() async {
     try {
       final transactions = await remoteDataSource.getTransactions();
