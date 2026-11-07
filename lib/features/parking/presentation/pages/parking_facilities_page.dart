@@ -269,23 +269,29 @@ class _ParkingFacilitiesPageState extends State<ParkingFacilitiesPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              StatChip(
-                label: 'Available',
-                count: state.availableCount,
-                color: Colors.green,
+              Expanded(
+                child: StatChip(
+                  label: 'Available',
+                  count: state.availableCount,
+                  color: Colors.green,
+                ),
               ),
-              const SizedBox(width: 12),
-              StatChip(
-                label: 'Occupied',
-                count: state.occupiedCount,
-                color: Colors.red,
+              const SizedBox(width: 8),
+              Expanded(
+                child: StatChip(
+                  label: 'Occupied',
+                  count: state.occupiedCount,
+                  color: Colors.red,
+                ),
               ),
               if (state.reservedCount > 0) ...[
-                const SizedBox(width: 12),
-                StatChip(
-                  label: 'Reserved',
-                  count: state.reservedCount,
-                  color: Colors.orange,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatChip(
+                    label: 'Reserved',
+                    count: state.reservedCount,
+                    color: Colors.orange,
+                  ),
                 ),
               ],
             ],
